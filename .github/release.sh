@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publishes the plugins as the next release (v1, v2, …) if anything changed since
+# Publishes the plugins as the next release if anything changed since
 # the latest one. Bots read index.json of the latest release and download the
 # files of the same tag. Usage: release.sh <plugincheck> <commit>
 set -eu
@@ -19,8 +19,13 @@ if [ "$code" = 200 ] && cmp -s "$tmp/old.json" "$tmp/index.json"; then
 	exit 0
 fi
 
+# v1.0.0, v1.0.1, … v1.0.99, v1.1.0, … v1.99.99, v2.0.0
 tags=$(gh api --paginate "repos/$repo/git/matching-refs/tags/v" --jq '.[].ref')
-last=$(printf '%s\n' "$tags" | sed -n 's#^refs/tags/v\([0-9][0-9]*\)$#\1#p' | sort -n | tail -n 1)
-next=v$((${last:-0} + 1))
+last=$(printf '%s\n' "$tags" | sed -n 's#^refs/tags/v\([0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | sort -V | tail -n 1)
+next=$(echo "${last:-1.0.-1}" | awk -F. -v max=99 '{
+	if (++$3 > max) { $3 = 0; $2++ }
+	if ($2 > max) { $2 = 0; $1++ }
+	printf "v%d.%d.%d", $1, $2, $3
+}')
 gh release create "$next" "$tmp/index.json" --repo "$repo" --target "$commit" --latest --title "$next" --generate-notes
 echo "Published $next."
