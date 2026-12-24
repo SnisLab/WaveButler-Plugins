@@ -3,7 +3,7 @@
 # the latest one. Bots read index.json of the latest release and download the
 # files of the same tag. Usage: release.sh <plugincheck> <commit>
 set -eu
-repo=SnisLab/wavebutler-plugins
+repo=SnisLab/WaveButler-Plugins
 check=$1 commit=$2
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

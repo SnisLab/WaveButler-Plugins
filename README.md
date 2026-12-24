@@ -1,4 +1,4 @@
-# WaveButler plugins
+# WaveButler Plugins
 
 Plugins for WaveButler, a music and housekeeping bot for TeamSpeak 3 and 6.
 
