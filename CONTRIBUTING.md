@@ -9,8 +9,8 @@
    request what each one is for.
 5. **Raise `version` with every change.** Bots only notice a new version.
 
-The API is described by the types in [docs/wavebutler-plugin.d.ts](docs/wavebutler-plugin.d.ts).
-The existing plugins are good examples.
+The API is described in [docs/API.md](docs/API.md), with
+[types](docs/wavebutler-plugin.d.ts) for your editor. The existing plugins are good examples.
 
 Every pull request is checked automatically and then read by a maintainer. Plugins reach the
 bots with the next release, not when the pull request is merged. By contributing you agree

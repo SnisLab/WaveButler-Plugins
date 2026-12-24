@@ -73,6 +73,8 @@ interface Manifest {
   permissions?: Array<'chat' | 'move' | 'channels' | 'servergroups' | 'audio' | 'speak' | 'http'>;
   httpHosts?: string[];
   vars?: Var[];
+  /** Language, then text as written in this file, then its translation. */
+  translations?: Record<string, Record<string, string>>;
 }
 
 interface Var {
