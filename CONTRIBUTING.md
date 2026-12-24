@@ -12,6 +12,6 @@
 The API is described in [docs/API.md](docs/API.md), with
 [types](docs/wavebutler-plugin.d.ts) for your editor. The existing plugins are good examples.
 
-Every pull request is checked automatically and then read by a maintainer. Plugins reach the
-bots with the next release, not when the pull request is merged. By contributing you agree
-that your plugin is published under the [MIT License](LICENSE).
+Every pull request is checked automatically and then read by a maintainer. Merging it
+publishes a new release automatically, and the bots install the update within a day. By
+contributing you agree that your plugin is published under the [MIT License](LICENSE).
