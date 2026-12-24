@@ -1,0 +1,28 @@
+# A tag like v1 publishes the plugins: bots read index.json of the latest release
+# and download the files of the same tag.
+name: release
+on:
+  push:
+    tags: ['v[0-9]+']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: .github/get-plugincheck.sh "$RUNNER_TEMP/plugincheck"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url=https://github.com/SnisLab/wavebutler-plugins/releases/latest/download/index.json
+          code=$(curl -sSL -o "$RUNNER_TEMP/old.json" -w '%{http_code}' "$url")
+          case "$code" in
+            200) "$RUNNER_TEMP/plugincheck" index -previous "$RUNNER_TEMP/old.json" plugins > index.json ;;
+            404) "$RUNNER_TEMP/plugincheck" index plugins > index.json ;;
+            *) echo "cannot read the published index: $code"; exit 1 ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" index.json --verify-tag --latest --generate-notes

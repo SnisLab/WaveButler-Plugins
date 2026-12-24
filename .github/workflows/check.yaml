@@ -1,0 +1,25 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: .github/get-plugincheck.sh "$RUNNER_TEMP/plugincheck"
+      # Compared with the latest release: a changed plugin needs a higher version.
+      - name: Check all plugins
+        run: |
+          url=https://github.com/SnisLab/wavebutler-plugins/releases/latest/download/index.json
+          code=$(curl -sSL -o "$RUNNER_TEMP/old.json" -w '%{http_code}' "$url")
+          case "$code" in
+            200) "$RUNNER_TEMP/plugincheck" index -previous "$RUNNER_TEMP/old.json" plugins ;;
+            404) "$RUNNER_TEMP/plugincheck" index plugins ;; # no release yet
+            *) echo "cannot read the published index: $code"; exit 1 ;;
+          esac
